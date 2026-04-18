@@ -1,97 +1,241 @@
-# AageTak - Transportation & Logistics Platform
+# AageTak — Logistics Marketplace (MVP)
 
-AageTak is a modern transportation and logistics platform designed to connect **Transporters** and **Drivers**. It streamlines the process of creating "loads," bidding on them, and managing the end-to-end trip workflow.
+AageTak is a full-stack logistics marketplace that connects **Transporters** (who post loads) with **Drivers** (who bid and fulfill trips).
 
-## 🚀 Features
-
-- **Role-Based Access**: Specialized interfaces for Transporters and Drivers.
-- **Load Management**: 
-  - Transporters can create and manage cargo loads (pickup/drop locations, pricing, and weight).
-  - Drivers can browse open loads in real-time.
-- **Bidding System**: Drivers can place competitive bids on available loads.
-- **Trip Workflow**: Full lifecycle tracking from `Open` -> `Assigned` -> `In Progress` -> `Completed`.
-- **Authentication**: Secure login and registration powered by JWT and Bcrypt.
+This repository contains a **working MVP with a secure backend**, focusing on the **core marketplace engine** rather than full production features.
 
 ---
 
-## 🛠️ Technology Stack
+## 🎯 What’s Built (Current System)
+
+### 🔐 Authentication & Security
+
+* JWT-based authentication (7-day expiry)
+* Password hashing using bcrypt
+* Protected API routes via middleware
+* Role-based authorization (Driver / Transporter)
+
+---
+
+### 🚛 Core Marketplace Flow (Fully Working)
+
+#### Transporter
+
+* Create load (pickup, drop, price, weight)
+* View own loads
+* View driver bids
+* Select driver
+
+#### Driver
+
+* View available loads (filtered)
+* Place bid (no duplicates allowed)
+* View assigned trips
+* Start trip → Complete trip
+
+---
+
+### 🔄 Trip Lifecycle (State Machine)
+
+```
+open → assigned → in_progress → completed
+```
+
+* Controlled entirely from backend
+* Enforced with authorization checks
+
+---
+
+### 🧠 Data Ownership (Important)
+
+* Loads are tied to `transporterId`
+* Drivers only see:
+
+  * open loads
+  * their assigned trips
+* Transporters only see their own loads
+
+👉 No shared/global data — proper multi-user isolation
+
+---
+
+### ⚙️ Backend APIs
+
+**Auth**
+
+* `POST /api/auth/register`
+* `POST /api/auth/login`
+
+**Loads**
+
+* `POST /api/loads/create`
+* `GET /api/loads?role=&userId=`
+* `POST /api/loads/bid/:id`
+* `POST /api/loads/select/:id`
+* `POST /api/loads/start/:id`
+* `POST /api/loads/complete/:id`
+
+---
+
+## 🛠️ Tech Stack
 
 ### Frontend
-- **Framework**: React Native with [Expo](https://expo.dev/)
-- **Navigation**: React Navigation (Stack & Tab)
-- **State Management**: React Context API
-- **Styling**: Native components with a custom theme system
+
+* React Native (Expo)
+* React Navigation
+* Context API
+* AsyncStorage
 
 ### Backend
-- **Runtime**: Node.js
-- **Framework**: Express.js
-- **Database**: MongoDB (via Mongoose)
-- **Auth**: JSON Web Tokens (JWT)
+
+* Node.js + Express
+* MongoDB (Mongoose)
+* JWT Authentication
+
+---
+
+## 📊 Current Status
+
+### ✅ Completed (MVP Core)
+
+* Authentication (JWT + bcrypt)
+* Role-based system
+* Load posting
+* Bidding system
+* Driver selection
+* Trip lifecycle
+* Backend integration
+* Mobile testing (Expo)
+
+---
+
+### ⚠️ Not Implemented Yet (Planned Features)
+
+These are intentionally **not built in MVP**:
+
+* Live GPS tracking
+* Push notifications
+* Payment / wallet system
+* Chat system
+* KYC verification
+* Rating system
+* Advanced search/filtering
+
+---
+
+## 💣 High Complexity / High Cost Areas
+
+The following features are the **most expensive and technically complex** in this system:
+
+### 1. Real-time Tracking
+
+* Continuous GPS updates
+* Background location handling
+* High API + server load
+
+### 2. Geo-based Matching
+
+* Nearby driver detection (50–100 km radius)
+* Real-time location queries
+
+### 3. Payments & Wallet
+
+* Gateway integration
+* Transaction handling
+* Refunds / disputes
+
+### 4. Real-time Notifications
+
+* Targeted delivery (nearby drivers)
+* Scaling push systems
+
+### 5. Chat System
+
+* WebSocket infrastructure
+* Message delivery guarantees
+
+👉 These are deferred intentionally to keep MVP lean and test core flow first.
 
 ---
 
 ## 🚥 Getting Started
 
-### Prerequisites
-- [Node.js](https://nodejs.org/) (v16+)
-- [Expo CLI](https://docs.expo.dev/get-started/installation/)
-- [MongoDB](https://www.mongodb.com/try/download/community) (Local or Atlas)
+### Backend
 
-### Backend Setup
-1. Navigate to the backend directory:
-   ```bash
-   cd backend
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Create a `.env` file from the template:
-   ```env
-   PORT=5000
-   MONGO_URI=your_mongodb_connection_string
-   JWT_SECRET=your_jwt_secret
-   ```
-4. Start the development server:
-   ```bash
-   npm run dev
-   ```
+```bash
+cd backend
+npm install
+```
 
-### Frontend Setup (AageTak)
-1. Navigate to the app directory:
-   ```bash
-   cd AageTak
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Start the Expo development server:
-   ```bash
-   npx expo start
-   ```
-4. Use the Expo Go app on your phone or an emulator to scan the QR code.
+Create `.env`:
+
+```
+PORT=5000
+MONGO_URI=your_mongodb_connection
+JWT_SECRET=your_secret
+```
+
+Run:
+
+```bash
+npm run dev
+```
+
+---
+
+### Frontend
+
+```bash
+cd AageTak
+npm install
+npx expo start
+```
+
+Use Expo Go to run on mobile.
 
 ---
 
 ## 📁 Project Structure
 
-```text
-sahil/
-├── AageTak/           # Mobile Application (Expo)
-│   ├── src/           # Component, Screens, Navigation
-│   └── App.js         # Main Entry Point
-├── backend/           # API Server (Express)
-│   ├── models/        # Mongoose Data Models
-│   ├── routes/        # API Endpoints
-│   └── server.js      # Server Configuration
-└── README.md          # Project Documentation
+```
+root/
+├── AageTak/        # React Native App
+│   └── src/
+├── backend/        # Express API
+│   ├── models/
+│   ├── routes/
+│   ├── middleware/
+│   └── server.js
+└── README.md
 ```
 
 ---
 
-## 🤝 Contributing
-Feel free to fork this project and submit pull requests. For major changes, please open an issue first to discuss what you would like to change.
+## 🧠 Development Approach
 
-## 📄 License
-[ISC](https://opensource.org/licenses/ISC)
+This project is built with a **phased approach**:
+
+* Phase 1 → Core marketplace logic (DONE)
+* Phase 2 → Security & ownership (DONE)
+* Phase 3 → Product experience (IN PROGRESS)
+* Phase 4 → Scale features (tracking, payments, etc.)
+
+---
+
+## 📌 Summary
+
+This is not a UI-focused app yet.
+
+It is a **backend-driven logistics system MVP** that proves:
+
+* marketplace logic
+* secure multi-user architecture
+* scalable foundation
+
+---
+
+## 🤝 Notes
+
+Built as part of a collaborative exploration for a logistics product.
+
+Focus is on **system correctness, scalability, and cost awareness** rather than early over-engineering.
