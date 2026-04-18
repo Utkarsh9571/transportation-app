@@ -1,0 +1,38 @@
+# ------------------------------
+# Root
+# ------------------------------
+.env
+.env.*
+
+# ------------------------------
+# Backend
+# ------------------------------
+backend/node_modules/
+backend/.env
+backend/logs/
+backend/*.log
+
+# ------------------------------
+# Frontend (Expo)
+# ------------------------------
+aagetak/node_modules/
+aagetak/.expo/
+aagetak/.expo-shared/
+aagetak/dist/
+aagetak/web-build/
+aagetak/.metro-cache/
+
+# ------------------------------
+# OS / Editor
+# ------------------------------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ------------------------------
+# Misc
+# ------------------------------
+*.log
+*.tmp
+*.temp
